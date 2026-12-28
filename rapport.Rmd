@@ -1,0 +1,57 @@
+---
+title: "Analyse statistique du marché des véhicules d'occasion"
+author: "Prénom Nom 1, Prénom Nom 2, Prénom Nom 3"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    theme: flatly
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo    = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = "center",
+  fig.width = 8,
+  fig.height = 5
+)
+
+library(tidyverse)
+library(scales)
+library(knitr)
+library(kableExtra)
+library(here)
+library(naniar)
+library(broom)
+
+cars <- readRDS(here("data", "cars_clean.rds"))
+stopifnot("price" %in% names(cars))
+
+theme_set(
+  theme_minimal(base_size = 12) +
+    theme(
+      plot.title    = element_text(face = "bold", size = 14),
+      plot.subtitle = element_text(color = "grey35"),
+      plot.caption  = element_text(color = "grey45", size = 9),
+      legend.position = "bottom"
+    )
+)
+```
+
+```{r child=here("sections", "01_donnees_univarie.Rmd")}
+```
+
+```{r child=here("sections", "02_bivarie_tests.Rmd")}
+```
+
+```{r child=here("sections", "03_modelisation.Rmd")}
+```
+
+```{r child=here("sections", "04_conclusion_limites.Rmd")}
+```

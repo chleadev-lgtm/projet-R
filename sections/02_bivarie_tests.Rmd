@@ -1,0 +1,71 @@
+# Analyse bivariée et tests d'hypothèses
+
+*Responsable : **Membre 2***
+
+## 1. Relations entre le prix et les variables quantitatives
+
+```{r m2-prix-km}
+seuil_p99 <- quantile(cars$price, 0.99, na.rm = TRUE)
+
+cars |>
+  filter(price <= seuil_p99) |>
+  ggplot(aes(x = milage, y = price)) +
+  geom_point(alpha = 0.25, color = "#2C3E50") +
+  geom_smooth(method = "lm", color = "#E74C3C", se = TRUE) +
+  scale_x_continuous(labels = label_comma()) +
+  scale_y_log10(labels = label_dollar()) +
+  labs(
+    title    = "Relation entre le prix affiché et le kilométrage",
+    subtitle = "Top 1 % des prix exclu pour la lisibilité ; droite de tendance sur log(prix)",
+    x        = "Kilométrage (miles)",
+    y        = "Prix affiché (USD, échelle log10)",
+    caption  = "Source : Kaggle — Used Car Price Prediction Dataset"
+  )
+```
+
+### 1.1 Corrélations de Spearman
+
+```{r m2-correlations}
+cor_km  <- cor.test(cars$price, cars$milage, method = "spearman", exact = FALSE)
+cor_age <- cor.test(cars$price, cars$age, method = "spearman", exact = FALSE)
+
+tibble(
+  Variable          = c("Kilométrage (milage)", "Âge (age)"),
+  `Rho de Spearman` = round(c(cor_km$estimate, cor_age$estimate), 3),
+  `p-valeur`        = format.pval(c(cor_km$p.value, cor_age$p.value), eps = 0.001)
+) |>
+  kable(caption = "Corrélations de Spearman avec le prix affiché") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE)
+```
+
+> **À compléter :** Interpréter le signe et l'intensité de $\rho$ (corrélation négative attendue : plus le véhicule est ancien ou kilométré, plus le prix tend à baisser).
+
+## 2. Comparaison du prix selon les variables qualitatives
+
+### 2.1 Prix et historique d'accident
+
+```{r m2-boxplot-accident}
+cars |>
+  filter(price <= seuil_p99) |>
+  ggplot(aes(x = accident, y = price, fill = accident)) +
+  geom_boxplot(alpha = 0.8, outlier.alpha = 0.2) +
+  scale_y_log10(labels = label_dollar()) +
+  theme(legend.position = "none") +
+  labs(
+    title    = "Distribution des prix selon l'historique d'accident",
+    subtitle = "Top 1 % des prix exclu ; échelle logarithmique",
+    x        = "Historique d'accident",
+    y        = "Prix affiché (USD, échelle log10)",
+    caption  = "Source : Kaggle — Used Car Price Prediction Dataset"
+  )
+```
+
+```{r m2-test-kruskal}
+res_kw <- kruskal.test(price ~ accident, data = cars)
+```
+
+| Test appliqué | Statistique | $p$-valeur |
+| :--- | :--- | :--- |
+| **Kruskal-Wallis** (`price ~ accident`) | $H =$ `r round(res_kw$statistic, 2)` | **`r format.pval(res_kw$p.value, eps = 0.001)`** |
+
+> **À compléter :** Conclure sur l'existence potentielle d'une différence de prix entre les groupes (sans oublier que sur un grand échantillon, une petite différence peut être statistiquement significative).

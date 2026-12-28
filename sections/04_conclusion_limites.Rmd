@@ -1,0 +1,30 @@
+# Limites, application R Shiny et conclusions potentielles
+
+*Responsable : **Membre 4***
+
+## 1. Limites de notre analyse
+
+Avant d'interpréter les résultats finaux, il est essentiel de garder en tête quatre limites majeures liées aux données :
+
+| Limite | Explication concrète | Impact sur nos résultats |
+| :--- | :--- | :--- |
+| **Prix affichés** | Les données proviennent d'annonces américaines, pas des prix réels de vente après négociation. | Les prix réels peuvent être légèrement inférieurs à ceux analysés. |
+| **Corrélation ≠ Causalité** | Un lien statistique entre deux variables ne prouve pas que l'une cause l'autre. | On parle d'*associations* et de conclusions *potentielles*. |
+| **Variables manquantes** | L'état mécanique réel, l'entretien ou les options précises ne sont pas dans le tableau. | Une partie de la variation des prix reste inexpliquée par le modèle. |
+| **Extraction texte (`engine`)** | La puissance (`hp`) et la cylindrée (`liters`) ont été extraites par code depuis du texte libre. | Certains véhicules (ex. électriques) ont des valeurs `NA` et sont écartés du modèle. |
+
+## 2. Lien avec l'application interactive R Shiny
+
+Pour compléter ce rapport statique, l'application **`app.R`** permet à l'utilisateur d'explorer librement les données :
+
+* **Filtres dynamiques** : sélection d'une ou plusieurs marques, choix d'une tranche d'années, et case à cocher pour exclure le top 1 % des prix extrêmes.
+* **Indicateurs en temps réel** : affichage immédiat du nombre de véhicules filtrés, du prix médian et du kilométrage médian.
+* **Visualisations interactives** : graphiques `plotly` (survol des points pour voir le modèle exact) et tableau `DT` filtrable.
+
+## 3. Conclusions potentielles
+
+> **À compléter en groupe à la fin du projet**, une fois que les Membres 1, 2 et 3 auront validé leurs graphiques et leurs tests statistiques.
+
+1. **Facteurs principaux** : Quelles variables semblent le plus liées au prix affiché (âge, kilométrage, puissance, marque) ?
+2. **Nuance importante** : Quel est l'effet réel de l'historique d'accident et des véhicules très haut de gamme sur la moyenne ?
+3. **Pistes pour aller plus loin** : Qu'est-ce qu'on pourrait améliorer avec plus de temps (ex. tester un modèle de forêt aléatoire, ajouter des données géographiques, etc.) ?

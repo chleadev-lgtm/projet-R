@@ -1,0 +1,48 @@
+# Modélisation statistique du prix
+
+*Responsable : **Membre 3***
+
+Afin d'estimer l'effet propre de chaque variable « toutes choses égales par ailleurs », nous ajustons une **régression linéaire multiple** sur le logarithme du prix : $\log(\text{price})$. Le passage au logarithme permet de réduire l'asymétrie des résidus et d'interpréter les coefficients en variations relatives approximatives.
+
+```{r m3-modele}
+cars_mod <- cars |>
+  filter(!is.na(milage), !is.na(age), !is.na(hp)) |>
+  mutate(
+    log_price = log(price),
+    brand_grp = fct_lump_n(brand, n = 8, other_level = "Autres")
+  )
+
+modele_lm <- lm(log_price ~ milage + age + hp + accident + brand_grp, data = cars_mod)
+```
+
+## 1. Résultats du modèle
+
+```{r m3-tableau-coefs}
+tidy(modele_lm, conf.int = TRUE) |>
+  mutate(
+    across(c(estimate, std.error, statistic, conf.low, conf.high), ~ round(.x, 4)),
+    p.value = format.pval(p.value, eps = 0.001)
+  ) |>
+  kable(caption = "Coefficients de la régression linéaire multiple sur log(price)") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE)
+```
+
+> **Indicateur clé :** Le modèle explique environ **`r round(summary(modele_lm)$adj.r.squared * 100, 1)` %** de la variance de $\log(\text{price})$ ($R^2$ ajusté).
+
+## 2. Diagnostic des résidus
+
+```{r m3-residus}
+augment(modele_lm) |>
+  ggplot(aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.2, color = "#2C3E50") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#E74C3C") +
+  labs(
+    title    = "Résidus en fonction des valeurs prédites",
+    subtitle = "Vérification visuelle de l'homoscédasticité et de la linéarité",
+    x        = "Valeurs prédites (log du prix)",
+    y        = "Résidus",
+    caption  = "Modèle : lm(log(price) ~ milage + age + hp + accident + brand_grp)"
+  )
+```
+
+> **À compléter :** Interpréter les coefficients principaux (ex. effet de $+1$ an d'âge ou de $+10$ chevaux sur le prix estimé) et commenter la qualité des résidus (homoscédasticité, valeurs extrêmes).

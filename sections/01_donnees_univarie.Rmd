@@ -1,0 +1,69 @@
+# Présentation, qualité des données et analyse univariée
+
+*Responsable : **Membre 1***
+
+Le jeu de données nettoyé contient **`r nrow(cars)`** observations et **`r ncol(cars)`** variables.
+
+## 1. Indicateurs synthétiques et valeurs manquantes
+
+```{r m1-synthese}
+cars |>
+  summarise(
+    `Observations`            = comma(n()),
+    `Prix médian ($)`         = dollar(median(price, na.rm = TRUE)),
+    `Prix moyen ($)`          = dollar(mean(price, na.rm = TRUE)),
+    `Kilométrage médian (mi)` = comma(median(milage, na.rm = TRUE)),
+    `Année médiane`           = median(model_year, na.rm = TRUE)
+  ) |>
+  kable(caption = "Indicateurs synthétiques du jeu de données nettoyé") |>
+  kable_styling(bootstrap_options = c("striped", "hover"), full_width = FALSE)
+```
+
+> **À compléter :** Commenter l'écart entre la moyenne et la médiane des prix (asymétrie à droite due aux véhicules de luxe/collectors).
+
+```{r m1-valeurs-manquantes}
+gg_miss_var(cars) +
+  labs(
+    title    = "Nombre de valeurs manquantes par variable",
+    subtitle = "Visualisation après le premier nettoyage",
+    x        = "Variables",
+    y        = "Nombre de valeurs manquantes (NA)"
+  )
+```
+
+## 2. Analyse univariée
+
+### 2.1 Distribution des prix
+
+```{r m1-dist-prix}
+ggplot(cars, aes(x = price)) +
+  geom_histogram(bins = 45, fill = "#2C3E50", color = "white", alpha = 0.9) +
+  scale_x_log10(labels = label_dollar()) +
+  labs(
+    title    = "Distribution des prix des véhicules d'occasion",
+    subtitle = "Échelle logarithmique (log10) pour rendre lisibles les valeurs extrêmes",
+    x        = "Prix affiché (USD, échelle log10)",
+    y        = "Nombre de véhicules",
+    caption  = "Source : Kaggle — Used Car Price Prediction Dataset"
+  )
+```
+
+### 2.2 Top 10 des marques représentées
+
+```{r m1-top-marques}
+cars |>
+  mutate(brand_top = fct_lump_n(brand, n = 10, other_level = "Autres")) |>
+  count(brand_top) |>
+  ggplot(aes(x = reorder(brand_top, n), y = n)) +
+  geom_col(fill = "#18BC9C", alpha = 0.9) +
+  coord_flip() +
+  scale_y_continuous(labels = label_comma()) +
+  labs(
+    title   = "Répartition des véhicules par marque (Top 10)",
+    x       = "Marque",
+    y       = "Nombre d'annonces",
+    caption = "Source : Kaggle — Used Car Price Prediction Dataset"
+  )
+```
+
+> **À compléter :** Ajouter la distribution du kilométrage (`milage`), de l'âge (`age`) ou de la puissance (`hp`).
