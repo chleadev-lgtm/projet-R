@@ -1,0 +1,22 @@
+# Fichiers temporaires R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.httr-oauth
+
+# Caches RMarkdown / knitr
+*_cache/
+/cache/
+*_files/
+
+# Déploiement Shiny
+rsconnect/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Rendus générés (évite les conflits)
+rapport.html
+rapport.pdf
